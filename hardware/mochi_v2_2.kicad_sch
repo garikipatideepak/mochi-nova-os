@@ -1,0 +1,37 @@
+(kicad_sch (version 20231120) (generator "mochi-nova-os-gen") (generator_version "2.2")
+  (uuid "b4f1b2b0-9c71-4a51-9a1e-mochi0000220")
+  (paper "A3")
+  (title_block
+    (title "Mochi (NOVA OS) — ESP32 AI Companion & Virtual Pet")
+    (date "2026-12-28")
+    (rev "v2.2")
+    (company "NOVA OS Hardware")
+    (comment 1 "Option B Power Architecture: MCP73871 -> Switch -> 5V Sync Boost -> ESP32 VIN + MAX98357A + Ext 3.3V Buck (EN from ESP32 3V3)")
+    (comment 2 "VBAT Divider 100k/100k + 0.1uF on GPIO36 | MAX98357A DIN = GPIO17 | GPIO12 NC | TFT MISO NC")
+    (comment 3 "Verify TFT Q1 backlight transistor before adding external NPN/PNP/P-MOSFET on GPIO15")
+  )
+  (lib_symbols)
+
+  (text "POWER PATH BLOCK\nUSB 5V -> MCP73871 (IN)\nLi-Po 2000mAh -> MCP73871 (VBAT)\nVBAT -> 100k/100k + 0.1uF -> GPIO36\nOUT -> SPST 3A Switch -> 5V Sync Boost (2.5-3A)"
+    (exclude_from_sim no) (at 25 45 0) (effects (font (size 2.5 2.5) (bold yes)) (justify left)))
+
+  (text "REGULATION & SEQUENCING (OPTION B)\n5V_RAIL -> ESP32 VIN (470uF + 0.1uF)\n5V_RAIL -> MAX98357A VIN (470uF + 0.1uF)\n5V_RAIL -> Ext 3.3V Sync Buck (>=1A)\nESP32 3V3 -> Buck EN (100k pulldown to GND)\nNEVER tie Ext 3.3V Buck output to ESP32 3V3 pin!"
+    (exclude_from_sim no) (at 25 90 0) (effects (font (size 2.5 2.5)) (justify left)))
+
+  (text "ESP32-WROOM-32 (DOIT 30-PIN CP2102)\nGPIO18 -> VSPI SCK (TFT + SD)\nGPIO23 -> VSPI MOSI (TFT + SD)\nGPIO19 <- VSPI MISO (SD only, 330R series)\nGPIO5  -> TFT CS (10k pull-up to Ext 3.3V)\nGPIO2  -> TFT DC/RS (check flash boot)\nGPIO4  -> TFT RST\nGPIO15 -> TFT LED/BL (check onboard Q1!)\nGPIO13 -> SD CS (10k pull-up to Ext 3.3V)\nGPIO26 -> INMP441 SCK | GPIO25 -> WS | GPIO33 <- SD (330R)\nGPIO27 -> MAX98357A BCLK | GPIO14 -> LRC | GPIO17 -> DIN\nGPIO12 -> UNCONNECTED (Flash 3.3V strap)\nGPIO32 <- TTP223 OUT (330R)\nGPIO21 <- BTN_SELECT (INPUT_PULLUP -> GND)\nGPIO22 <- BTN_BACK (INPUT_PULLUP -> GND)\nGPIO36 <- VBAT_SENSE (ADC1_CH0, 100k/100k + 0.1uF)\nGPIO34/35/16 -> Optional Joystick (Deferred)"
+    (exclude_from_sim no) (at 160 45 0) (effects (font (size 2.2 2.2)) (justify left)))
+
+  (text "SPEAKER SAFETY\nMAX98357A SPK+ / SPK- -> 4 Ohm 3W Speaker ONLY\nClass-D BTL Output: NEVER connect SPK+ or SPK- to GND!"
+    (exclude_from_sim no) (at 160 145 0) (effects (font (size 2.5 2.5) (bold yes)) (justify left)))
+
+  (global_label "5V_RAIL" (shape passive) (at 120 75 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid "00000000-0000-0000-0000-000000000101"))
+  (global_label "EXT_3V3" (shape passive) (at 120 85 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid "00000000-0000-0000-0000-000000000102"))
+  (global_label "ESP_3V3_EN" (shape passive) (at 120 95 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid "00000000-0000-0000-0000-000000000103"))
+  (global_label "VBAT" (shape passive) (at 120 55 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid "00000000-0000-0000-0000-000000000104"))
+  (global_label "VBAT_SENSE" (shape passive) (at 120 65 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid "00000000-0000-0000-0000-000000000105"))
+  (global_label "GND" (shape passive) (at 120 105 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid "00000000-0000-0000-0000-000000000106"))
+
+  (sheet_instances
+    (path "/" (page "1"))
+  )
+)

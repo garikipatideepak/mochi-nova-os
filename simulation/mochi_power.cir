@@ -1,0 +1,43 @@
+* Mochi (NOVA OS) v2.2 — ngspice Transient & Divider Netlist
+* Run with: ngspice -b simulation/mochi_power.cir
+* Models: Li-Po source w/ internal resistance, 3A switch resistance,
+*         100k/100k VBAT divider + 0.1uF ADC filter, bulk caps,
+*         and pulsed Wi-Fi TX + MAX98357A load spikes on the 5V rail.
+
+.title Mochi v2.2 Power Rail & VBAT Divider Check
+
+* Single-cell Li-Po (nominal 3.7V, R_int = 120 mOhm)
+VBAT vbat_int 0 DC 3.70
+RINT vbat_int vbat 0.12
+
+* Main SPST slide switch (3A rated, ~30 mOhm contact resistance)
+RSW vbat vbat_sw 0.03
+
+* Voltage divider connected directly to VBAT (NOT OUT/5V)
+RTOP vbat vbat_sense 100k
+RBOT vbat_sense 0 100k
+CADC vbat_sense 0 0.1u
+
+* Simplified average-current boost behavioral load (5V rail = 1.05A peak pulse)
+* Peak power at 5V = 5.25W; at 85% eff -> ~6.18W drawn from vbat_sw
+* Pulsed load current representing idle (0.52W) + TX/audio burst (6.18W)
+ILOAD vbat_sw 0 PULSE(0.17 1.67 5m 100u 100u 20m 50m)
+CIN vbat_sw 0 100u
+
+* 5V rail bulk decoupling (modeled separately with ideal 5V step source)
+V5 5v_raw 0 PWL(0 0 2m 5.0)
+R5 5v_raw 5v_rail 0.05
+CBULK1 5v_rail 0 470u
+CBULK2 5v_rail 0 470u
+CCER 5v_rail 0 0.1u
+I5V 5v_rail 0 PULSE(0.104 1.035 5m 100u 100u 20m 50m)
+
+.tran 100u 100m
+.control
+  run
+  meas tran vbat_min MIN v(vbat)
+  meas tran vsense_avg AVG v(vbat_sense)
+  meas tran v5_min MIN v(5v_rail)
+  print vbat_min vsense_avg v5_min
+.endc
+.end

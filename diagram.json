@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "author": "Mochi (NOVA OS) v2.2",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-ili9341", "id": "tft", "top": -40, "left": 240, "attrs": {} },
+    { "type": "wokwi-microsd-card", "id": "sd", "top": 190, "left": 250, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btnSel", "top": 240, "left": -120, "attrs": { "color": "green", "label": "SELECT" } },
+    { "type": "wokwi-pushbutton", "id": "btnBack", "top": 240, "left": -40, "attrs": { "color": "red", "label": "BACK" } },
+    { "type": "wokwi-pushbutton", "id": "touchProxy", "top": 140, "left": -120, "attrs": { "color": "blue", "label": "TTP223 PROXY" } },
+    { "type": "wokwi-potentiometer", "id": "batPot", "top": 40, "left": -130, "attrs": { "value": "59" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:18", "tft:SCK", "gold", [] ],
+    [ "esp:23", "tft:MOSI", "blue", [] ],
+    [ "esp:5",  "tft:CS", "green", [] ],
+    [ "esp:2",  "tft:D/C", "purple", [] ],
+    [ "esp:4",  "tft:RST", "orange", [] ],
+    [ "esp:3V3", "tft:VCC", "red", [] ],
+    [ "esp:GND.1", "tft:GND", "black", [] ],
+    [ "esp:18", "sd:SCK", "gold", [] ],
+    [ "esp:23", "sd:DI", "blue", [] ],
+    [ "esp:19", "sd:DO", "cyan", [] ],
+    [ "esp:13", "sd:CS", "magenta", [] ],
+    [ "esp:3V3", "sd:VCC", "red", [] ],
+    [ "esp:GND.2", "sd:GND", "black", [] ],
+    [ "esp:21", "btnSel:1.l", "green", [] ],
+    [ "esp:GND.1", "btnSel:2.l", "black", [] ],
+    [ "esp:22", "btnBack:1.l", "red", [] ],
+    [ "esp:GND.1", "btnBack:2.l", "black", [] ],
+    [ "esp:32", "touchProxy:1.r", "blue", [] ],
+    [ "esp:3V3", "touchProxy:2.r", "red", [] ],
+    [ "batPot:SIG", "esp:VP", "yellow", [] ],
+    [ "batPot:VCC", "esp:3V3", "red", [] ],
+    [ "batPot:GND", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": []
+}

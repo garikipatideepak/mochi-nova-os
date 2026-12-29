@@ -1,0 +1,47 @@
+# PlatformIO & build artifacts
+.pio/
+.pioenvs/
+.piolibdeps/
+*.elf
+*.bin
+*.map
+
+# IDE & editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.log
+*.bak
+__pycache__/
+*.py[cod]
+
+# Credentials, API keys & secrets
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*secret*
+*secrets*
+*credential*
+*credentials*
+include/secrets.h
+src/secrets.h
+secrets.json
+config.local.h
+
+# KiCad temporary / backup files
+*-backups/
+*.kicad_prl
+*.lck
+~*.lck
+fp-info-cache
