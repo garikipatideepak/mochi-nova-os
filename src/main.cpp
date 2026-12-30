@@ -65,6 +65,10 @@ int voltageToPercent(float v) {
 }
 
 void initAudio() {
+  // Short timeouts prevent blocking setup()/loop() in simulators without I2S DMA
+  i2sMic.setTimeout(20);
+  i2sSpk.setTimeout(50);
+
   // INMP441 Microphone (I2S RX, 16 kHz, 32-bit slot, Mono)
   i2sMic.setPins(MIC_SCK, MIC_WS, -1, MIC_SD);
   if (!i2sMic.begin(I2S_MODE_STD, AUDIO_SAMPLE_RATE, I2S_DATA_BIT_WIDTH_32BIT,
@@ -286,10 +290,12 @@ void bootAnimation() {
 
 void setup() {
   Serial.begin(115200);
-  delay(300);
+  delay(500); // Allow Wokwi Serial Monitor to attach before first log
   Serial.printf("\n=== MOCHI (NOVA OS %s) BOOT ===\n", MOCHI_HW_REV);
+  Serial.flush();
 
-  // PWM Backlight (Arduino-ESP32 Core 3.x API)
+  // PWM Backlight (Arduino-ESP32 Core 3.x/4.x API)
+  Serial.println("[BOOT] Configuring PWM backlight...");
   ledcAttach(TFT_BL, TFT_BL_PWM_FREQ, TFT_BL_PWM_RES);
   setBacklight(brightness);
 
@@ -298,19 +304,24 @@ void setup() {
   pinMode(TOUCH_PIN, INPUT);
 
   // ADC1 calibration for battery monitor
+  Serial.println("[BOOT] Reading battery ADC1 (GPIO 36)...");
   analogReadResolution(12);
   analogSetPinAttenuation(BAT_ADC_PIN, ADC_11db);
   cachedVbat = readBatteryVoltage();
   cachedPct = voltageToPercent(cachedVbat);
+  Serial.printf("[BOOT] VBAT=%.2fV (%d%%)\n", cachedVbat, cachedPct);
 
   // Keep both SPI devices deselected before init
   pinMode(TFT_CS, OUTPUT); digitalWrite(TFT_CS, HIGH);
   pinMode(SD_CS, OUTPUT);  digitalWrite(SD_CS, HIGH);
 
+  Serial.println("[BOOT] Initializing ILI9341 TFT...");
   tft.begin();
   tft.setRotation(1);
   bootAnimation();
+  Serial.println("[PASS] TFT boot animation complete");
 
+  Serial.println("[BOOT] Initializing microSD (CS 13)...");
   if (SD.begin(SD_CS)) {
     sdOk = true;
     sdSizeMB = SD.cardSize() / (1024 * 1024);
@@ -319,9 +330,11 @@ void setup() {
     Serial.println("[WARN] microSD init failed or card missing");
   }
 
+  Serial.println("[BOOT] Initializing I2S audio...");
   initAudio();
   playTone(523.25f, 120, 0.20f); // Gentle C5 boot chime
   redrawScreen();
+  Serial.println("[READY] Mochi NOVA OS running");
 }
 
 void loop() {
