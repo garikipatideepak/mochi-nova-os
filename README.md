@@ -151,10 +151,20 @@ Requires **PlatformIO CLI** or the **PlatformIO VS Code extension** (configured 
 
 ## Current Hardware Verification Status
 
+> [!WARNING]
+> **Physical hardware has NOT been tested yet.** All verification so far is in the Wokwi virtual simulator and analytical power/thermal modeling.
+>
+> **Important (`WOKWI_SIMULATION` mode):** The single `esp32dev` environment in [platformio.ini](platformio.ini) currently sets `-DWOKWI_SIMULATION=1`. **Do not flash this build directly onto physical ESP32 hardware** without first removing `-DWOKWI_SIMULATION=1` (or setting it to `0`) so the real `INMP441` microphone, `MAX98357A` amplifier, `ADC1` battery divider, and `TTP223` (`INPUT`) are re-enabled. There is currently no separate physical build environment configured.
+
 See [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for the complete breakdown.
 
-- **Firmware compilation:** **Pending local compile** (`pio` was not installed on the original generation host; verify locally with `pio run`).
-- **Wokwi digital simulation:** **Ready to run** (after `pio run` builds `.pio/build/esp32dev/firmware.bin`).
+- **Firmware compilation:** **Verified (`pio run` succeeded)** via `pioarduino` (`Espressif 32 61.4.0`, Arduino-ESP32 Core `4.0.0`, ESP-IDF `6.1.1`).
+- **Wokwi virtual simulation:** **Verified working** (personally tested in VS Code):
+  - ESP32 boots cleanly with step-by-step `[BOOT]`/`[PASS]`/`[READY]` serial logs at `115200` baud and zero `ESP_ERR_TIMEOUT` errors.
+  - **TFT display (`ILI9341`):** Renders upright in 320×240 landscape (`tft.setRotation(1)` + `"rotate": 270` in [diagram.json](diagram.json)).
+  - **Button navigation:** `SELECT` (`GPIO 21`) cycles Face → Stats → Settings → Diagnostics; `BACK` (`GPIO 22`) triggers talking mood, cycles brightness on Settings, or triggers the diag tone test.
+  - **Touch interaction:** `TTP223 PROXY` (`GPIO 32`, `INPUT_PULLDOWN` in simulation mode) triggers `MOOD_HAPPY` and increments Happiness.
+  - **Battery readout:** Simulated constant **`3.85 V`** (`~65%`) via `WOKWI_SIM_BAT_VOLT` in [include/config.h](include/config.h).
 - **Electrical & thermal modeling:** **Python analytical model executed** (`simulation/power_budget.csv` and `simulation/battery_discharge_and_thermal.svg` generated). The `ngspice` netlist (`simulation/mochi_power.cir`) is **ready but not yet executed**.
 - **Physical hardware tests:** **Not started (0/6 completed)** — awaiting components:
   1. `ILI9341` red PCB `Q1` backlight transistor inspection
@@ -168,13 +178,20 @@ See [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for the complete brea
 
 ## Known Wokwi Simulation Details & Limitations
 
-Configured via [wokwi.toml](wokwi.toml) and [diagram.json](diagram.json) (launch in VS Code after `pio run`: `F1` → **Wokwi: Start Simulator**).
+Configured via [wokwi.toml](wokwi.toml) and [diagram.json](diagram.json).
 
-- **Simulated (built-in Wokwi parts):** `board-esp32-devkit-c-v4`, `wokwi-ili9341` TFT, `wokwi-microsd-card`, `btnSel` (`GPIO 21`), `btnBack` (`GPIO 22`).
-- **Proxied (stand-in parts):** `touchProxy` push button for `TTP223` (`GPIO 32`) and `batPot` potentiometer for the `100 kΩ / 100 kΩ` `VBAT` divider (`GPIO 36`/`VP`). Note: `src/main.cpp` configures `TOUCH_PIN` as `INPUT` (no internal pull-down) because a real `TTP223` actively drives LOW when untouched, so in Wokwi `GPIO 32` may float when the proxy button is released.
-- **Unsupported built-in parts (intentionally omitted from `diagram.json` rather than faked):**
-  - `INMP441` I2S MEMS microphone (`GPIO 26/25/33`, `I2S_NUM_0` RX) — not a built-in Wokwi part (would require a custom `.chip.c` / WebAssembly chip). Mic init warnings on serial output are expected in Wokwi.
-  - `MAX98357A` I2S Class-D amplifier (`GPIO 27/14/17`, `I2S_NUM_1` TX) — not a built-in Wokwi part (would require a custom chip).
+### How to Start Wokwi in VS Code
+1. Open the full project folder (**File → Open Folder…** → `C:\Users\devig\.gemini\antigravity\scratch\mochi-nova-os`) — opening `diagram.json` alone prevents Wokwi from resolving `wokwi.toml`.
+2. Build the firmware if not already built: `pio run` (generates `.pio/build/esp32dev/firmware.bin` and `firmware.elf`).
+3. Open [diagram.json](diagram.json) in the Wokwi Diagram Editor and click the green **Play** button (or press `F1` → **Wokwi: Start Simulator**).
+4. Monitor serial output in the **Wokwi Serial** terminal (`115200` baud).
+
+### Simulation Coverage & Limitations
+- **Simulated (built-in Wokwi parts):** `board-esp32-devkit-c-v4`, `wokwi-ili9341` TFT (`"rotate": 270`), `wokwi-microsd-card`, `btnSel` (`GPIO 21`), `btnBack` (`GPIO 22`).
+- **Proxied / software-simulated:** `touchProxy` push button for `TTP223` (`GPIO 32`, uses `INPUT_PULLDOWN` when `WOKWI_SIMULATION=1`; physical builds use `INPUT`), and battery voltage returns a fixed simulated **`3.85 V`** (`batPot` remains in `diagram.json` for visual reference).
+- **Unsupported built-in parts (disabled in simulation mode and omitted from `diagram.json` rather than faked):**
+  - `INMP441` I2S MEMS microphone (`GPIO 26/25/33`, `I2S_NUM_0` RX) — not a built-in Wokwi part (would require a custom `.chip.c` / WebAssembly chip). Disabled when `WOKWI_SIMULATION=1` to eliminate `ESP_ERR_TIMEOUT` errors.
+  - `MAX98357A` I2S Class-D amplifier (`GPIO 27/14/17`, `I2S_NUM_1` TX) — not a built-in Wokwi part (would require a custom chip). Disabled when `WOKWI_SIMULATION=1`.
   - `4 Ω 3W` enclosed speaker (`SPK+` / `SPK−` BTL) — not emulated in Wokwi.
   - `wokwi-ili9341` `RST` (`GPIO 4`) and `LED` backlight PWM (`GPIO 15`) pins are not emulated by Wokwi's display model.
   - Power-path behavior (`MCP73871`), 5V boost transients (`TPS61088`), external 3.3V buck `EN` sequencing, `330 Ω` protection resistors, and `AMS1117` thermals are not modeled in Wokwi.

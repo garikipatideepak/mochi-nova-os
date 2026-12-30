@@ -4,7 +4,7 @@
   "editor": "wokwi",
   "parts": [
     { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-ili9341", "id": "tft", "top": -40, "left": 240, "attrs": {} },
+    { "type": "wokwi-ili9341", "id": "tft", "top": -40, "left": 240, "rotate": 270, "attrs": {} },
     { "type": "wokwi-microsd-card", "id": "sd", "top": 190, "left": 250, "attrs": {} },
     { "type": "wokwi-pushbutton", "id": "btnSel", "top": 240, "left": -120, "attrs": { "color": "green", "label": "SELECT" } },
     { "type": "wokwi-pushbutton", "id": "btnBack", "top": 240, "left": -40, "attrs": { "color": "red", "label": "BACK" } },

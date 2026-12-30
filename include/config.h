@@ -52,3 +52,9 @@
 // === AUDIO SAFETY ===
 #define AUDIO_SAMPLE_RATE  16000
 #define AUDIO_VOLUME_CAP   0.75f  // 75% cap keeps low-battery boost spike < 2.2A
+
+// === SIMULATION MODE (set -DWOKWI_SIMULATION=1 in platformio.ini for Wokwi) ===
+#ifndef WOKWI_SIMULATION
+#define WOKWI_SIMULATION   0
+#endif
+#define WOKWI_SIM_BAT_VOLT 3.85f  // Simulated Li-Po voltage (~65%) in Wokwi

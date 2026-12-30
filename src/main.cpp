@@ -49,12 +49,16 @@ void setBacklight(uint8_t duty) {
 
 // Calibrated battery read using ESP32 eFuse Vref (analogReadMilliVolts)
 float readBatteryVoltage() {
+#if WOKWI_SIMULATION
+  return WOKWI_SIM_BAT_VOLT;
+#else
   uint32_t sumMv = 0;
   for (int i = 0; i < BAT_SAMPLES; i++) {
     sumMv += analogReadMilliVolts(BAT_ADC_PIN);
   }
   float avgMv = sumMv / (float)BAT_SAMPLES;
   return (avgMv / 1000.0f) * BAT_DIV_RATIO;
+#endif
 }
 
 int voltageToPercent(float v) {
@@ -65,6 +69,10 @@ int voltageToPercent(float v) {
 }
 
 void initAudio() {
+#if WOKWI_SIMULATION
+  Serial.println("[SIM] I2S Mic (INMP441) & Amp (MAX98357A) disabled in WOKWI_SIMULATION mode");
+  return;
+#else
   // Short timeouts prevent blocking setup()/loop() in simulators without I2S DMA
   i2sMic.setTimeout(20);
   i2sSpk.setTimeout(50);
@@ -86,9 +94,16 @@ void initAudio() {
   } else {
     Serial.println("[PASS] I2S Amp (MAX98357A) ready on GPIOs 27/14/17");
   }
+#endif
 }
 
 void playTone(float freqHz, int durationMs, float vol = 0.25f) {
+#if WOKWI_SIMULATION
+  (void)freqHz;
+  (void)durationMs;
+  (void)vol;
+  return;
+#else
   if (vol > AUDIO_VOLUME_CAP) vol = AUDIO_VOLUME_CAP;
   int totalSamples = (AUDIO_SAMPLE_RATE * durationMs) / 1000;
   int16_t buf[128];
@@ -104,9 +119,13 @@ void playTone(float freqHz, int durationMs, float vol = 0.25f) {
   if (idx > 0) {
     i2sSpk.write((uint8_t*)buf, idx * sizeof(int16_t));
   }
+#endif
 }
 
 long sampleMicLevel() {
+#if WOKWI_SIMULATION
+  return 0;
+#else
   int32_t samples[32];
   size_t nBytes = i2sMic.readBytes((char*)samples, sizeof(samples));
   int count = nBytes / sizeof(int32_t);
@@ -116,6 +135,7 @@ long sampleMicLevel() {
     if (v > peak) peak = v;
   }
   return peak;
+#endif
 }
 
 void drawStatusBar() {
@@ -301,7 +321,11 @@ void setup() {
 
   pinMode(BTN_SELECT, INPUT_PULLUP);
   pinMode(BTN_BACK, INPUT_PULLUP);
+#if WOKWI_SIMULATION
+  pinMode(TOUCH_PIN, INPUT_PULLDOWN); // Keep touchProxy button cleanly LOW when released
+#else
   pinMode(TOUCH_PIN, INPUT);
+#endif
 
   // ADC1 calibration for battery monitor
   Serial.println("[BOOT] Reading battery ADC1 (GPIO 36)...");
