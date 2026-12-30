@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5">
+      <circle cx="3" cy="3" r="2.5" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="820" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#38bdf8" font-size="22" font-weight="bold">Mochi NOVA OS v2.2 — Complete Pin-to-Pin Wiring &amp; Wokwi Support Diagram</text>
+  <text x="32" y="60" fill="#94a3b8" font-size="13">Matches include/config.h and docs/GPIO_TABLE.md | Existing power architecture preserved (Option B + EN Sequencing)</text>
+
+  <!-- Status Legend -->
+  <rect x="32" y="76" width="1216" height="36" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <circle cx="56" cy="94" r="6" fill="#22c55e"/>
+  <text x="68" y="98" fill="#e2e8f0" font-size="12">Simulated in Wokwi (built-in part)</text>
+  <circle cx="320" cy="94" r="6" fill="#eab308"/>
+  <text x="332" y="98" fill="#e2e8f0" font-size="12">Proxy in Wokwi (button/pot stand-in)</text>
+  <circle cx="600" cy="94" r="6" fill="#f43f5e"/>
+  <text x="612" y="98" fill="#e2e8f0" font-size="12">Unsupported built-in in Wokwi (physical HW only)</text>
+  <rect x="945" y="88" width="22" height="12" rx="2" fill="none" stroke="#94a3b8" stroke-dasharray="4,2"/>
+  <text x="975" y="98" fill="#e2e8f0" font-size="12">Dashed = Physically unverified</text>
+
+  <!-- ================= CENTER: ESP32-WROOM-32 ================= -->
+  <rect x="460" y="140" width="360" height="510" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="640" y="168" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="middle">DOIT ESP32 DevKit V1 (30-pin)</text>
+  <text x="640" y="186" fill="#94a3b8" font-size="11" text-anchor="middle">Wokwi proxy: board-esp32-devkit-c-v4 | 3.3V logic</text>
+
+  <!-- Left Pins on ESP32 -->
+  <g font-size="11.5" font-family="Consolas, monospace">
+    <text x="476" y="220" fill="#e2e8f0">GPIO 18 (D18)  VSPI SCK</text>
+    <text x="476" y="246" fill="#e2e8f0">GPIO 23 (D23)  VSPI MOSI</text>
+    <text x="476" y="272" fill="#e2e8f0">GPIO 19 (D19)  VSPI MISO</text>
+    <text x="476" y="298" fill="#e2e8f0">GPIO  5 (D5)   TFT CS</text>
+    <text x="476" y="324" fill="#e2e8f0">GPIO  2 (D2)   TFT DC/RS*</text>
+    <text x="476" y="350" fill="#eab308">GPIO  4 (D4)   TFT RST</text>
+    <text x="476" y="376" fill="#f43f5e">GPIO 15 (D15)  TFT BL (PWM)</text>
+    <text x="476" y="402" fill="#e2e8f0">GPIO 13 (D13)  SD CS</text>
+
+    <line x1="476" y1="422" x2="804" y2="422" stroke="#334155" stroke-width="1"/>
+
+    <text x="476" y="452" fill="#e2e8f0">GPIO 32 (D32)  TOUCH IN</text>
+    <text x="476" y="478" fill="#e2e8f0">GPIO 21 (D21)  BTN SELECT</text>
+    <text x="476" y="504" fill="#e2e8f0">GPIO 22 (D22)  BTN BACK</text>
+    <text x="476" y="530" fill="#c084fc">GPIO 36 (VP)   VBAT ADC1_0</text>
+
+    <line x1="476" y1="550" x2="804" y2="550" stroke="#334155" stroke-width="1"/>
+
+    <text x="476" y="578" fill="#94a3b8">GPIO 12 (D12)  NC (3.3V strap)</text>
+    <text x="476" y="602" fill="#64748b">GPIO 34/35/16  Opt. Joystick</text>
+    <text x="476" y="628" fill="#f97316">VIN (5V) | 3V3 → Buck EN</text>
+  </g>
+
+  <!-- Right Pins on ESP32 -->
+  <g font-size="11.5" font-family="Consolas, monospace" text-anchor="end">
+    <text x="804" y="220" fill="#fb7185">I2S0 SCK   (D26) GPIO 26</text>
+    <text x="804" y="246" fill="#fb7185">I2S0 WS    (D25) GPIO 25</text>
+    <text x="804" y="272" fill="#fb7185">I2S0 SD    (D33) GPIO 33</text>
+
+    <line x1="476" y1="292" x2="804" y2="292" stroke="#334155" stroke-width="1"/>
+
+    <text x="804" y="346" fill="#fb7185">I2S1 BCLK  (D27) GPIO 27</text>
+    <text x="804" y="372" fill="#fb7185">I2S1 LRC   (D14) GPIO 14</text>
+    <text x="804" y="398" fill="#22c55e">I2S1 DIN   (TX2) GPIO 17</text>
+
+    <text x="804" y="452" fill="#94a3b8">UART TX/RX → Serial 115200</text>
+    <text x="804" y="478" fill="#94a3b8">GND        → Common GND</text>
+  </g>
+
+  <!-- ================= LEFT COLUMN: DISPLAY, SD, INPUTS ================= -->
+
+  <!-- ILI9341 TFT -->
+  <rect x="32" y="140" width="320" height="175" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <circle cx="50" cy="160" r="6" fill="#22c55e"/>
+  <text x="64" y="165" fill="#22d3ee" font-size="14" font-weight="bold">2.4" ILI9341 SPI TFT (3.3V)</text>
+  <text x="48" y="185" fill="#e2e8f0" font-size="11">SCK=18 | MOSI=23 | MISO=NC (no contention)</text>
+  <text x="48" y="203" fill="#e2e8f0" font-size="11">CS=5 (10k PU) | DC=2 | RST=4 (opt. 10k PU)</text>
+  <text x="48" y="221" fill="#eab308" font-size="11">LED/BL=15 (5 kHz PWM) — check Q1 on PCB</text>
+  <text x="48" y="242" fill="#94a3b8" font-size="10.5">Wokwi: wokwi-ili9341 (RST &amp; LED not emulated)</text>
+  <text x="48" y="260" fill="#94a3b8" font-size="10.5">Power: EXT_3V3 (physical) / ESP32 3V3 (Wokwi)</text>
+  <text x="48" y="278" fill="#94a3b8" font-size="10.5">Note: GPIO2 blue LED on DevKit may blink</text>
+  <text x="48" y="296" fill="#f59e0b" font-size="10">⚠ Physical Q1 &amp; USB upload check pending</text>
+
+  <!-- microSD Module -->
+  <rect x="32" y="330" width="320" height="110" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <circle cx="50" cy="350" r="6" fill="#22c55e"/>
+  <text x="64" y="355" fill="#22d3ee" font-size="14" font-weight="bold">3.3V-Native microSD Module</text>
+  <text x="48" y="376" fill="#e2e8f0" font-size="11">SCK=18 | MOSI(DI)=23 | CS=13 (10k PU)</text>
+  <text x="48" y="394" fill="#e2e8f0" font-size="11">MISO(DO)=19 (330Ω series + 10k PU physical)</text>
+  <text x="48" y="414" fill="#94a3b8" font-size="10.5">Wokwi: wokwi-microsd-card (shared VSPI)</text>
+  <text x="48" y="430" fill="#f59e0b" font-size="10">⚠ Avoid modules with onboard AMS1117</text>
+
+  <!-- Inputs: TTP223 + Buttons -->
+  <rect x="32" y="456" width="320" height="106" rx="8" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
+  <circle cx="50" cy="476" r="6" fill="#eab308"/>
+  <text x="64" y="481" fill="#facc15" font-size="14" font-weight="bold">Touch + Two Push Buttons</text>
+  <text x="48" y="502" fill="#e2e8f0" font-size="11">TTP223 OUT → GPIO 32 (330Ω physical, active HIGH)</text>
+  <text x="48" y="520" fill="#e2e8f0" font-size="11">SELECT → GPIO 21 (INPUT_PULLUP, active LOW)</text>
+  <text x="48" y="538" fill="#e2e8f0" font-size="11">BACK   → GPIO 22 (INPUT_PULLUP, active LOW)</text>
+  <text x="48" y="553" fill="#94a3b8" font-size="10">Wokwi: 2× pushbuttons + touchProxy button</text>
+
+  <!-- Battery Pot / Divider -->
+  <rect x="32" y="578" width="320" height="72" rx="8" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
+  <circle cx="50" cy="598" r="6" fill="#eab308"/>
+  <text x="64" y="603" fill="#c084fc" font-size="14" font-weight="bold">Battery Monitor (ADC1_CH0)</text>
+  <text x="48" y="623" fill="#e2e8f0" font-size="11">VBAT → 100kΩ / 100kΩ + 0.1µF → GPIO 36 (VP)</text>
+  <text x="48" y="640" fill="#94a3b8" font-size="10.5">Wokwi: batPot potentiometer (SIG→VP, 3V3, GND)</text>
+
+  <!-- Left Signal Wires -->
+  <line x1="352" y1="216" x2="460" y2="216" stroke="#eab308" stroke-width="2"/>
+  <line x1="352" y1="242" x2="460" y2="242" stroke="#3b82f6" stroke-width="2"/>
+  <line x1="352" y1="268" x2="460" y2="268" stroke="#06b6d4" stroke-width="2"/>
+  <line x1="352" y1="294" x2="460" y2="294" stroke="#22c55e" stroke-width="2"/>
+  <line x1="352" y1="320" x2="460" y2="320" stroke="#a855f7" stroke-width="2"/>
+  <line x1="352" y1="346" x2="460" y2="346" stroke="#f97316" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <line x1="352" y1="372" x2="460" y2="372" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <line x1="352" y1="398" x2="460" y2="398" stroke="#ec4899" stroke-width="2"/>
+
+  <line x1="352" y1="448" x2="460" y2="448" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="352" y1="474" x2="460" y2="474" stroke="#22c55e" stroke-width="2"/>
+  <line x1="352" y1="500" x2="460" y2="500" stroke="#ef4444" stroke-width="2"/>
+  <line x1="352" y1="526" x2="460" y2="526" stroke="#eab308" stroke-width="2"/>
+
+  <!-- ================= RIGHT COLUMN: AUDIO (UNSUPPORTED IN WOKWI) ================= -->
+
+  <!-- INMP441 Mic -->
+  <rect x="928" y="160" width="320" height="128" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,4"/>
+  <circle cx="946" cy="180" r="6" fill="#f43f5e"/>
+  <text x="960" y="185" fill="#fb7185" font-size="14" font-weight="bold">INMP441 I2S MEMS Mic</text>
+  <text x="944" y="206" fill="#e2e8f0" font-size="11">VDD = EXT_3V3 ONLY (3.6V abs max!)</text>
+  <text x="944" y="224" fill="#e2e8f0" font-size="11">SCK=26 | WS=25 | SD=33 (330Ω series)</text>
+  <text x="944" y="242" fill="#e2e8f0" font-size="11">L/R = GND (Left channel mono)</text>
+  <text x="944" y="262" fill="#f43f5e" font-size="10.5">Not a built-in Wokwi part (omitted from diagram.json)</text>
+  <text x="944" y="278" fill="#f59e0b" font-size="10">⚠ Requires physical hardware test</text>
+
+  <!-- MAX98357A Amp -->
+  <rect x="928" y="314" width="320" height="132" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,4"/>
+  <circle cx="946" cy="334" r="6" fill="#f43f5e"/>
+  <text x="960" y="339" fill="#fb7185" font-size="14" font-weight="bold">MAX98357A I2S Class-D Amp</text>
+  <text x="944" y="360" fill="#e2e8f0" font-size="11">VIN = 5V_RAIL (470µF + 0.1µF bulk caps)</text>
+  <text x="944" y="378" fill="#e2e8f0" font-size="11">BCLK=27 | LRC=14 | DIN=17 (replaces GPIO12)</text>
+  <text x="944" y="396" fill="#fb7185" font-size="11" font-weight="bold">BTL Output: SPK+ / SPK− (NEVER tie to GND!)</text>
+  <text x="944" y="416" fill="#f43f5e" font-size="10.5">Not a built-in Wokwi part (omitted from diagram.json)</text>
+  <text x="944" y="432" fill="#f59e0b" font-size="10">⚠ Volume capped at 75% (AUDIO_VOLUME_CAP)</text>
+
+  <!-- Speaker -->
+  <rect x="928" y="476" width="320" height="84" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,4"/>
+  <circle cx="946" cy="496" r="6" fill="#f43f5e"/>
+  <text x="960" y="501" fill="#fb7185" font-size="14" font-weight="bold">4 Ω 3W Enclosed Speaker</text>
+  <text x="944" y="522" fill="#e2e8f0" font-size="11">Direct differential drive from MAX98357A</text>
+  <text x="944" y="540" fill="#f43f5e" font-size="10.5">Not emulated in Wokwi (physical HW test required)</text>
+
+  <!-- Right I2S Wires (dashed = not in Wokwi) -->
+  <line x1="820" y1="216" x2="928" y2="216" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="820" y1="242" x2="928" y2="242" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="820" y1="268" x2="928" y2="268" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <line x1="820" y1="342" x2="928" y2="342" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="820" y1="368" x2="928" y2="368" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="820" y1="394" x2="928" y2="394" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <!-- BTL Speaker pair -->
+  <line x1="1068" y1="446" x2="1068" y2="476" stroke="#fb7185" stroke-width="2.5"/>
+  <line x1="1108" y1="446" x2="1108" y2="476" stroke="#fb7185" stroke-width="2.5"/>
+  <text x="1058" y="466" fill="#fb7185" font-size="10" text-anchor="end">SPK+</text>
+  <text x="1118" y="466" fill="#fb7185" font-size="10">SPK−</text>
+
+  <!-- ================= BOTTOM: POWER ARCHITECTURE ================= -->
+  <rect x="32" y="676" width="1216" height="114" rx="10" fill="#1e293b" stroke="#f97316" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="52" y="702" fill="#f97316" font-size="14" font-weight="bold">Physical Power Architecture (v2.2 Option B — Preserved, NOT Simulated in Wokwi)</text>
+  <text x="52" y="726" fill="#e2e8f0" font-size="12">USB 5V → MCP73871 Power-Path (1A BAT / 1.8A OUT) ↔ 3.7V 2000mAh Li-Po (JST-XH 3A) → SPST Switch (≥3A) → TPS61088-class 5V Sync Boost (≥2.5–3A)</text>
+  <text x="52" y="749" fill="#e2e8f0" font-size="12">5V_RAIL → ESP32 VIN (470µF + 0.1µF) | MAX98357A VIN (470µF + 0.1µF) | Ext. 3.3V Sync Buck (≥1A, EN ← ESP32 3V3 + 100kΩ pull-down)</text>
+  <text x="52" y="772" fill="#f43f5e" font-size="11.5" font-weight="bold">SAFETY: NEVER tie EXT_3V3 to ESP32 3V3 pin  |  NEVER tie SPK+/SPK− to GND  |  NEVER feed 5V to INMP441 VDD</text>
+</svg>

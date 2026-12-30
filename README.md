@@ -50,7 +50,7 @@ Based on [src/main.cpp](src/main.cpp) and [include/config.h](include/config.h):
 - **Calibrated battery monitoring** on `GPIO 36` (`ADC1_CH0`, 16-sample average, 2:1 divider ratio, `3.20V`–`4.20V` linear percentage mapping).
 - **Input handling:** `SELECT` cycles screens, `BACK` triggers tone/brightness/diag test depending on screen, and `TTP223` touch pets Mochi (`MOOD_HAPPY`, increases happiness).
 - **Serial telemetry** at `115200` baud logging boot diagnostics, touch events, and periodic `VBAT`, screen, mood, mic level, and backlight values.
-- **Power/thermal modeling & schematics:** Python analytical model ([simulation/mochi_power_model.py](simulation/mochi_power_model.py)), ngspice netlist ([simulation/mochi_power.cir](simulation/mochi_power.cir)), CSV power budget, SVG charts, and KiCad 8 schematic + SVG preview.
+- **Power/thermal modeling & schematics:** Python analytical model ([simulation/mochi_power_model.py](simulation/mochi_power_model.py)), ngspice netlist ([simulation/mochi_power.cir](simulation/mochi_power.cir)), CSV power budget, SVG charts, KiCad 8 schematic, power overview SVG, and pin-to-pin wiring diagram SVG.
 
 ---
 
@@ -66,35 +66,60 @@ Based on [src/main.cpp](src/main.cpp) and [include/config.h](include/config.h):
 
 ---
 
-## GPIO Pin Mapping
+## GPIO Pin Mapping & Complete Connection Reference
 
-Full strapping and wiring audit: [docs/GPIO_TABLE.md](docs/GPIO_TABLE.md)
+Visual wiring diagram: [hardware/mochi_v2_2_wiring_diagram.svg](hardware/mochi_v2_2_wiring_diagram.svg)  
+Power architecture overview: [hardware/mochi_v2_2_schematic.svg](hardware/mochi_v2_2_schematic.svg)  
+Full strapping audit: [docs/GPIO_TABLE.md](docs/GPIO_TABLE.md)
 
-| Component | Signal | GPIO | Silkscreen | Direction | Bus / Notes |
-|---|---|---|---|---|---|
-| ILI9341 TFT | `SCK` | `18` | `D18` | Output | `VSPI` (shared with microSD) |
-| ILI9341 TFT | `MOSI` | `23` | `D23` | Output | `VSPI` (shared with microSD) |
-| ILI9341 TFT | `MISO` | `NC` | — | — | Disconnected to avoid SD contention |
-| ILI9341 TFT | `CS` | `5` | `D5` | Output | `VSPI`, `10 kΩ` pull-up to `EXT_3V3` |
-| ILI9341 TFT | `DC / RS` | `2` | `D2` | Output | Strapping pin (blue LED on DevKit) |
-| ILI9341 TFT | `RST` | `4` | `D4` | Output | Optional `10 kΩ` pull-up to `EXT_3V3` |
-| ILI9341 TFT | `LED / BL` | `15` | `D15` | Output | 5 kHz PWM (`MTDO`); check onboard `Q1` |
-| microSD (3.3V) | `SCK` | `18` | `D18` | Output | `VSPI` (shared with TFT) |
-| microSD (3.3V) | `MOSI` | `23` | `D23` | Output | `VSPI` (shared with TFT) |
-| microSD (3.3V) | `MISO` | `19` | `D19` | Input | `VSPI`, `330 Ω` + `10 kΩ` pull-up |
-| microSD (3.3V) | `CS` | `13` | `D13` | Output | `VSPI`, `10 kΩ` pull-up to `EXT_3V3` |
-| INMP441 Mic | `SCK` | `26` | `D26` | Output | `I2S_NUM_0` RX; `L/R` tied to `GND` |
-| INMP441 Mic | `WS` | `25` | `D25` | Output | `I2S_NUM_0` RX |
-| INMP441 Mic | `SD` | `33` | `D33` | Input | `I2S_NUM_0` RX, `330 Ω` protection |
-| MAX98357A Amp | `BCLK` | `27` | `D27` | Output | `I2S_NUM_1` TX (3.3V → 5V) |
-| MAX98357A Amp | `LRC` | `14` | `D14` | Output | `I2S_NUM_1` TX (brief reset pulse possible) |
-| MAX98357A Amp | `DIN` | `17` | `TX2` | Output | `I2S_NUM_1` TX (replaces `GPIO 12`) |
-| TTP223 Touch | `OUT` | `32` | `D32` | Input | Active HIGH, `330 Ω` protection |
-| Button 1 | `SELECT` | `21` | `D21` | Input | `INPUT_PULLUP`, active LOW to `GND` |
-| Button 2 | `BACK` | `22` | `D22` | Input | `INPUT_PULLUP`, active LOW to `GND` |
-| Battery Mon. | `VBAT_SENSE` | `36` | `VP` | Analog In | `ADC1_CH0`, `100k/100k` divider + `0.1 µF` |
-| Joystick (Opt.) | `VRX/VRY/SW` | `34/35/16` | `D34/D35/RX2` | Deferred | Disabled (`ENABLE_JOYSTICK 0`) |
-| Unused Strap | — | `0, 12` | `BOOT, D12` | Protected | Leave `GPIO 12` floating (3.3V flash) |
+Every connection below is verified against [include/config.h](include/config.h) and [diagram.json](diagram.json).
+
+### Signal Connections
+
+| Component | Pin / Signal | ESP32 GPIO | Silkscreen | Direction | `diagram.json` Connection | Wokwi Status | Physical Notes / Verification |
+|---|---|---|---|---|---|---|---|
+| ESP32 DevKit | `TX` / `RX` | `TX` / `RX` | `TX0` / `RX0` | I/O | `$serialMonitor:RX` / `TX` | **Simulated** | 115200 baud telemetry |
+| ILI9341 TFT | `SCK` | `18` | `D18` | Output | `esp:18` → `tft:SCK` | **Simulated** | Shared `VSPI` clock |
+| ILI9341 TFT | `MOSI` | `23` | `D23` | Output | `esp:23` → `tft:MOSI` | **Simulated** | Shared `VSPI` data |
+| ILI9341 TFT | `MISO` | `NC` | — | — | Not connected | **Matches** | Leave disconnected to avoid SD contention |
+| ILI9341 TFT | `CS` | `5` | `D5` | Output | `esp:5` → `tft:CS` | **Simulated** | Unverified physically: `10 kΩ` pull-up to `EXT_3V3` |
+| ILI9341 TFT | `DC / RS` | `2` | `D2` | Output | `esp:2` → `tft:D/C` | **Simulated** | Unverified physically: strapping pin (DevKit blue LED) |
+| ILI9341 TFT | `RST` | `4` | `D4` | Output | `esp:4` → `tft:RST` | **Wired / Not Emulated** | Wokwi `wokwi-ili9341` does not emulate `RST` |
+| ILI9341 TFT | `LED / BL` | `15` | `D15` | Output (PWM) | Not connected | **Unsupported** | Wokwi `wokwi-ili9341` has no active backlight pin; inspect physical `Q1` |
+| ILI9341 TFT | `VCC` / `GND` | `3V3` / `GND` | — | Power | `esp:3V3` / `esp:GND.1` | **Simulated** | Physical: power from `EXT_3V3` (not ESP32 `3V3`) |
+| microSD (3.3V) | `SCK` | `18` | `D18` | Output | `esp:18` → `sd:SCK` | **Simulated** | Shared `VSPI` clock |
+| microSD (3.3V) | `MOSI (DI)` | `23` | `D23` | Output | `esp:23` → `sd:DI` | **Simulated** | Shared `VSPI` data |
+| microSD (3.3V) | `MISO (DO)` | `19` | `D19` | Input | `esp:19` → `sd:DO` | **Simulated** | Unverified physically: `330 Ω` series + `10 kΩ` pull-up |
+| microSD (3.3V) | `CS` | `13` | `D13` | Output | `esp:13` → `sd:CS` | **Simulated** | Unverified physically: `10 kΩ` pull-up to `EXT_3V3` |
+| microSD (3.3V) | `VCC` / `GND` | `3V3` / `GND` | — | Power | `esp:3V3` / `esp:GND.2` | **Simulated** | Physical: 3.3V-native module from `EXT_3V3` (no `AMS1117`) |
+| INMP441 Mic | `SCK` | `26` | `D26` | Output | Not in `diagram.json` | **Unsupported** | Built-in part unavailable; `I2S_NUM_0` RX (physical test req.) |
+| INMP441 Mic | `WS` | `25` | `D25` | Output | Not in `diagram.json` | **Unsupported** | Built-in part unavailable; `I2S_NUM_0` RX (physical test req.) |
+| INMP441 Mic | `SD` | `33` | `D33` | Input | Not in `diagram.json` | **Unsupported** | Unverified physically: `330 Ω` series protection |
+| INMP441 Mic | `L/R`, `VDD`, `GND` | — | — | Power/Cfg | Not in `diagram.json` | **Unsupported** | Physical: `L/R` → `GND`, `VDD` → `EXT_3V3` **ONLY** (3.6V max) |
+| MAX98357A Amp | `BCLK` | `27` | `D27` | Output | Not in `diagram.json` | **Unsupported** | Built-in part unavailable; `I2S_NUM_1` TX (physical test req.) |
+| MAX98357A Amp | `LRC` | `14` | `D14` | Output | Not in `diagram.json` | **Unsupported** | Built-in part unavailable; brief reset click possible |
+| MAX98357A Amp | `DIN` | `17` | `TX2` | Output | Not in `diagram.json` | **Unsupported** | Replaces `GPIO 12` (now `NC`) |
+| MAX98357A Amp | `VIN` / `GND` | `5V` / `GND` | — | Power | Not in `diagram.json` | **Unsupported** | Physical: `5V_RAIL` with `470 µF + 0.1 µF` |
+| 4 Ω 3W Speaker | `SPK+` / `SPK−` | — | — | Audio BTL | Not in `diagram.json` | **Unsupported** | Physical: direct from `MAX98357A` (**NEVER** connect to `GND`) |
+| TTP223 Touch | `OUT` | `32` | `D32` | Input | `esp:32` → `touchProxy:1.r`, `3V3` → `2.r` | **Proxy** | Push button proxy; physical needs `330 Ω`, `EXT_3V3`, `GND` |
+| Button 1 | `SELECT` | `21` | `D21` | Input | `esp:21` → `btnSel:1.l`, `GND.1` → `2.l` | **Simulated** | `INPUT_PULLUP`, active LOW to `GND` |
+| Button 2 | `BACK` | `22` | `D22` | Input | `esp:22` → `btnBack:1.l`, `GND.1` → `2.l` | **Simulated** | `INPUT_PULLUP`, active LOW to `GND` |
+| Battery Mon. | `VBAT_SENSE` | `36` | `VP` | Analog In | `batPot:SIG` → `esp:VP`, `3V3`, `GND.2` | **Proxy** | Potentiometer proxy; physical `100k/100k` divider + `0.1 µF` |
+| Joystick (Opt.) | `VRX/VRY/SW` | `34/35/16` | `D34/D35/RX2` | Deferred | Not connected | **Deferred** | Disabled (`ENABLE_JOYSTICK 0`) |
+| Protected Strap | — | `0, 12` | `BOOT, D12` | Protected | Not connected | **Matches** | Leave `GPIO 12` floating (3.3V flash voltage) |
+
+### Physical Power Connections (Not Simulated in Wokwi)
+
+All power-path connections below are **physically unverified** until components arrive:
+
+1. `USB 5V` → `MCP73871 IN` / `GND`
+2. `3.7V 2000 mAh Li-Po` (protected, JST-XH 3A) ↔ `MCP73871 BAT` / `GND`
+3. `MCP73871 OUT+` → `SPST Slide Switch` (≥ 3A DC) → `5V Sync Boost` (`TPS61088`-class, ≥ 2.5–3A) `VIN` (`100 µF + 0.1 µF`)
+4. `5V Sync Boost VOUT (5V_RAIL)` → ESP32 `VIN` (`470 µF + 0.1 µF`), `MAX98357A VIN` (`470 µF + 0.1 µF`), External `3.3V` Sync Buck `VIN`
+5. ESP32 `3V3` pin → External `3.3V` Sync Buck `EN` (+ `100 kΩ` pull-down to `GND`)
+6. `EXT_3V3` → `ILI9341 VCC`, `microSD VCC`, `INMP441 VDD`, `TTP223 VCC` (never tied to ESP32 `3V3`)
+7. `VBAT` → `100 kΩ` / `100 kΩ` divider (+ `0.1 µF` to `GND`) → `GPIO 36` (`VP`)
+8. Single common `GND` across all boards/rails (excluding speaker `SPK+` / `SPK−`).
 
 ---
 
@@ -120,7 +145,7 @@ Requires **PlatformIO CLI** or the **PlatformIO VS Code extension** (configured 
    ```bash
    ngspice -b simulation/mochi_power.cir
    ```
-5. **View/edit schematic:** Open [hardware/mochi_v2_2.kicad_sch](hardware/mochi_v2_2.kicad_sch) in KiCad 8+, or preview [hardware/mochi_v2_2_schematic.svg](hardware/mochi_v2_2_schematic.svg) in a browser.
+5. **View/edit schematics:** Open [hardware/mochi_v2_2.kicad_sch](hardware/mochi_v2_2.kicad_sch) in KiCad 8+, or preview [hardware/mochi_v2_2_wiring_diagram.svg](hardware/mochi_v2_2_wiring_diagram.svg) and [hardware/mochi_v2_2_schematic.svg](hardware/mochi_v2_2_schematic.svg) in a browser.
 
 ---
 
@@ -145,20 +170,22 @@ See [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for the complete brea
 
 Configured via [wokwi.toml](wokwi.toml) and [diagram.json](diagram.json) (launch in VS Code after `pio run`: `F1` → **Wokwi: Start Simulator**).
 
-- **Simulated parts:** `board-esp32-devkit-c-v4` (proxy for 30-pin DevKit V1), `wokwi-ili9341` TFT, `wokwi-microsd-card`, two push buttons (`SELECT`, `BACK`), a push-button proxy for `TTP223` (`GPIO 32`), and a potentiometer proxy for the `VBAT` divider (`GPIO 36`/`VP`).
-- **Not simulated / limitations:**
-  - Physical `INMP441` MEMS microphone audio capture (`I2S_NUM_0` RX) is not emulated; mic init warnings in serial output are expected.
-  - Physical `MAX98357A` Class-D amplifier and 4 Ω speaker acoustic/power behavior (`I2S_NUM_1` TX) are not emulated.
-  - Power-path behavior (`MCP73871`), 5V boost transients (`TPS61088`), external 3.3V buck sequencing, and `AMS1117` thermals are not modeled in Wokwi.
-  - Wokwi uses `board-esp32-devkit-c-v4` rather than the exact 30-pin DOIT DevKit V1 footprint, and `GPIO 15` backlight PWM wiring is not connected in `diagram.json`.
+- **Simulated (built-in Wokwi parts):** `board-esp32-devkit-c-v4`, `wokwi-ili9341` TFT, `wokwi-microsd-card`, `btnSel` (`GPIO 21`), `btnBack` (`GPIO 22`).
+- **Proxied (stand-in parts):** `touchProxy` push button for `TTP223` (`GPIO 32`) and `batPot` potentiometer for the `100 kΩ / 100 kΩ` `VBAT` divider (`GPIO 36`/`VP`). Note: `src/main.cpp` configures `TOUCH_PIN` as `INPUT` (no internal pull-down) because a real `TTP223` actively drives LOW when untouched, so in Wokwi `GPIO 32` may float when the proxy button is released.
+- **Unsupported built-in parts (intentionally omitted from `diagram.json` rather than faked):**
+  - `INMP441` I2S MEMS microphone (`GPIO 26/25/33`, `I2S_NUM_0` RX) — not a built-in Wokwi part (would require a custom `.chip.c` / WebAssembly chip). Mic init warnings on serial output are expected in Wokwi.
+  - `MAX98357A` I2S Class-D amplifier (`GPIO 27/14/17`, `I2S_NUM_1` TX) — not a built-in Wokwi part (would require a custom chip).
+  - `4 Ω 3W` enclosed speaker (`SPK+` / `SPK−` BTL) — not emulated in Wokwi.
+  - `wokwi-ili9341` `RST` (`GPIO 4`) and `LED` backlight PWM (`GPIO 15`) pins are not emulated by Wokwi's display model.
+  - Power-path behavior (`MCP73871`), 5V boost transients (`TPS61088`), external 3.3V buck `EN` sequencing, `330 Ω` protection resistors, and `AMS1117` thermals are not modeled in Wokwi.
 
 ---
 
 ## Folder Structure
 
-- `platformio.ini`, `include/config.h`, `src/main.cpp` — Arduino-ESP32 Core 3.x firmware
+- `platformio.ini`, `include/config.h`, `src/main.cpp` — Arduino-ESP32 Core 3.x firmware (preserved)
 - `wokwi.toml`, `diagram.json` — Wokwi VS Code virtual simulation config
-- `hardware/mochi_v2_2.kicad_sch`, `hardware/mochi_v2_2_schematic.svg` — KiCad 8 schematic & SVG preview
+- `hardware/mochi_v2_2.kicad_sch`, `hardware/mochi_v2_2_schematic.svg`, `hardware/mochi_v2_2_wiring_diagram.svg` — KiCad 8 schematic, power overview & pin-to-pin wiring diagram
 - `simulation/mochi_power_model.py`, `simulation/mochi_power.cir`, `simulation/power_budget.csv`, `simulation/battery_discharge_and_thermal.svg` — Power, thermal & discharge modeling
 - `docs/BOM.csv`, `docs/GPIO_TABLE.md`, `docs/VALIDATION_REPORT.md` — BOM, GPIO audit & verification status
 
